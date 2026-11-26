@@ -2,17 +2,10 @@
 
 import React, { useState } from 'react';
 import { ServiceItem, ServicePlan } from '@/data/catalog';
+import ServiceLogo from '@/components/ServiceLogo';
 import {
   Check,
   Zap,
-  Film,
-  Music,
-  Bot,
-  Palette,
-  PlaySquare,
-  Gamepad2,
-  Tv,
-  ShieldCheck,
 } from 'lucide-react';
 
 interface ServiceCardProps {
@@ -20,31 +13,23 @@ interface ServiceCardProps {
   onSelectPlan: (service: ServiceItem, plan: ServicePlan) => void;
 }
 
-const iconMap: Record<string, any> = {
-  Film,
-  Music,
-  Bot,
-  Palette,
-  PlaySquare,
-  Gamepad2,
-  Tv,
-  ShieldCheck,
-};
-
 export default function ServiceCard({ service, onSelectPlan }: ServiceCardProps) {
   const [selectedPlanIndex, setSelectedPlanIndex] = useState(0);
   const currentPlan = service.plans[selectedPlanIndex] || service.plans[0];
-  const IconComponent = iconMap[service.iconName] || Zap;
 
   return (
     <div className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-zinc-800/80 bg-zinc-900/50 p-4 sm:p-6 transition-all duration-300 hover:border-zinc-700 hover:bg-zinc-900/80 hover:shadow-2xl hover:shadow-indigo-500/10 active:scale-[0.99] sm:active:scale-100">
       <div>
-        {/* Header avec Icône et Badge */}
+        {/* Header avec Logo officiel et Badge */}
         <div className="flex items-center justify-between">
           <div
-            className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-tr ${service.color} text-white shadow-lg`}
+            className={`flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-zinc-950/80 border border-zinc-800/80 p-2.5 shadow-lg group-hover:scale-105 transition-transform`}
           >
-            <IconComponent className="h-5 w-5 sm:h-6 sm:w-6" />
+            <ServiceLogo
+              slug={service.slug}
+              name={service.name}
+              size={32}
+            />
           </div>
 
           {service.badge && (

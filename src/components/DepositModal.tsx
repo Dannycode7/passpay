@@ -73,6 +73,16 @@ export default function DepositModal() {
         currency,
         phone,
         channel,
+        provider:
+          channel === 'ORANGE_MONEY'
+            ? 'ORANGE'
+            : channel === 'AIRTEL_MONEY'
+              ? 'AIRTEL'
+              : channel === 'AFRIMONEY'
+                ? 'AFRICEL'
+                : channel === 'CARD'
+                  ? 'CARD'
+                  : 'MPESA',
         description: `Recharge portefeuille PassPayback (${amount} ${currency})`,
       });
 

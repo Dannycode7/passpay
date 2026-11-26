@@ -148,6 +148,7 @@ class ApiClient {
     phone: string;
     currency?: 'USD' | 'CDF';
     channel?: string;
+    provider?: string;
     description?: string;
   }) {
     return this.request<{
