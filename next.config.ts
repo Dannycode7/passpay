@@ -20,6 +20,11 @@ const policy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Ce cache a déjà ressorti une ancienne feuille de style au moment de publier.
+  experimental: {
+    turbopackFileSystemCacheForBuild: false,
+    turbopackFileSystemCacheForDev: false,
+  },
   turbopack: {
     root: import.meta.dirname,
     rules: {

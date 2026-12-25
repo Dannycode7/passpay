@@ -55,9 +55,16 @@ export function Scratch({
       context.fillText(text, width / 2, height / 2 + 1);
     };
     paint();
-    const observer = new ResizeObserver(paint);
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(paint);
+    });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [state]);
 
   function rub(event: PointerEvent<HTMLCanvasElement>) {
