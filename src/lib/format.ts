@@ -18,6 +18,8 @@ const moment = new Intl.DateTimeFormat('fr-FR', {
 });
 
 export const DAY = 86_400_000;
+/** Numéro du jour à Kinshasa, toujours une heure après l'heure universelle. */
+const dayNumber = (time: number) => Math.floor((time + 3_600_000) / DAY);
 
 export const formatPrice = (cents: number) => money.format(cents / 100);
 export const formatCount = (value: number) => count.format(value);
@@ -40,9 +42,16 @@ export function formatDuration(days: number) {
 export const plural = (value: number, word: string, many = `${word}s`) =>
   `${count.format(value)} ${value > 1 ? many : word}`;
 
-/** Jours entamés restants : le dernier jour compte encore pour un. */
-export const daysLeft = (expiresAt: string, now = Date.now()) =>
-  Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now) / DAY));
+export const daysBetween = (from: string, to: string) =>
+  dayNumber(new Date(to).getTime()) - dayNumber(new Date(from).getTime());
+
+/** Jours après aujourd'hui : 0 le dernier jour, négatif une fois terminé. */
+export function daysLeft(expiresAt: string, now = Date.now()) {
+  const end = new Date(expiresAt).getTime();
+  return end > now ? dayNumber(end) - dayNumber(now) : -1;
+}
+
+export const countdown = (left: number) => (left ? plural(left, 'jour') : 'Dernier jour');
 
 /** Un numéro tel qu'on le tape : chiffres, espaces, points, tirets, parenthèses. */
 export const PHONE_PATTERN = String.raw`[0-9+ .\-\(\)]{9,20}`;

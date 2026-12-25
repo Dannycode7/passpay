@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from 'react';
 import { putSeller, refreshSeller, seller, type SellerOrder, useNow, useSeller } from '@/lib/admin';
 import { errorText } from '@/lib/api';
-import { DAY, formatDay, formatMoment, formatPhone, formatPrice, keepUnits } from '@/lib/format';
+import { daysLeft, formatDay, formatMoment, formatPhone, formatPrice, keepUnits } from '@/lib/format';
 import { accessChanged, askPayment, endingSoon, fullAccess, passReady, paymentMissing } from '@/lib/messages';
 import { PAYMENTS, TICKETS } from '@/lib/types';
 import { useForm } from '@/lib/use-form';
@@ -148,7 +148,7 @@ export function OrderSheet({ id }: { id: string }) {
                   <button type="button" className="link tap" onClick={() => setReplacing(true)}>
                     Changer les accès
                   </button>
-                  {order.expiresAt && new Date(order.expiresAt).getTime() - now < 7 * DAY && !order.renewal && (
+                  {order.expiresAt && daysLeft(order.expiresAt, now) <= 7 && !order.renewal && (
                     <Message phone={phone} text={endingSoon(order)} plain>
                       Proposer de renouveler
                     </Message>

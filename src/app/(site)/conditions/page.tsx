@@ -43,7 +43,8 @@ export default async function TermsPage() {
         <p>
           Vos identifiants s’affichent sur la page privée de votre commande une fois le paiement
           vérifié. La durée du pass commence à cette livraison. Pour un renouvellement, elle
-          commence à la fin du pass en cours.
+          commence à la fin du pass en cours. Le pass reste valable jusqu’à la fin du dernier jour, à
+          l’heure de Kinshasa.
         </p>
       </section>
       <section>

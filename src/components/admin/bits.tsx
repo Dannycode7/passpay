@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { drawMotif, motifOf } from '@/lib/art';
 import type { OrderCard, SellerOrder } from '@/lib/admin';
 import { whatsappLink } from '@/lib/api';
-import { daysLeft, plural } from '@/lib/format';
+import { countdown, daysLeft, plural } from '@/lib/format';
 import type { Look } from '@/lib/types';
 import { WhatsApp } from '../icons';
 import { inkStyle } from '../pass';
@@ -32,8 +32,8 @@ export function stateOf(order: OrderCard | SellerOrder): { text: string; urgent?
     case 'CANCELLED':
       return { text: 'Annulée' };
     default: {
-      const left = order.expiresAt ? daysLeft(order.expiresAt) : 0;
-      return { text: left ? plural(left, 'jour') : 'Terminée' };
+      const left = order.expiresAt ? daysLeft(order.expiresAt) : -1;
+      return { text: left < 0 ? 'Terminée' : countdown(left) };
     }
   }
 }

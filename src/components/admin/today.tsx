@@ -120,9 +120,11 @@ export function Today() {
                 key={order.id}
                 order={order}
                 detail={
-                  left
-                    ? `Encore ${plural(left, 'jour')}, jusqu’au ${formatShortDay(order.expiresAt!)}`
-                    : `Terminé le ${formatShortDay(order.expiresAt!)}`
+                  left < 0
+                    ? `Terminé le ${formatShortDay(order.expiresAt!)}`
+                    : left
+                      ? `Encore ${plural(left, 'jour')}, jusqu’au ${formatShortDay(order.expiresAt!)}`
+                      : 'Se termine ce soir'
                 }
                 action={
                   <Message phone={order.customerPhone} text={endingSoon(order)} plain>

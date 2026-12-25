@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { type ReactNode, useState, useSyncExternalStore } from 'react';
-import { daysLeft, formatPrice, keepUnits, plural } from '@/lib/format';
+import { countdown, daysLeft, formatPrice, keepUnits } from '@/lib/format';
 import type { Order, Service } from '@/lib/types';
 import { AccessSheet } from '../order/access-sheet';
 import { PassStrip } from '../pass-strip';
@@ -30,9 +30,8 @@ function badge(order: Order): { text: string; urgent?: boolean } {
   if (order.status === 'PENDING') {
     return order.payment ? { text: 'En vérification' } : { text: 'À payer', urgent: true };
   }
-  if (order.expired || !order.expiresAt) return { text: 'Terminé' };
-  const left = daysLeft(order.expiresAt);
-  return { text: plural(left, 'jour'), urgent: left <= 3 };
+  const left = order.expiresAt ? daysLeft(order.expiresAt) : -1;
+  return left < 0 ? { text: 'Terminé' } : { text: countdown(left), urgent: left <= 3 };
 }
 
 /** La poche : les pass empilés, le choisi ouvert dessous ou à côté. */

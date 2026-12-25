@@ -12,7 +12,7 @@ import {
   useSeller,
 } from '@/lib/admin';
 import { errorText } from '@/lib/api';
-import { DAY, daysLeft, formatShortDay, plural } from '@/lib/format';
+import { countdown, DAY, daysLeft, formatShortDay, plural } from '@/lib/format';
 import { accessChanged } from '@/lib/messages';
 import { useForm } from '@/lib/use-form';
 import { FormNote } from '../form-note';
@@ -102,7 +102,8 @@ function Account({ account, onEdit }: { account: StockAccount; onEdit: () => voi
                 >
                   <b className="line-clamp-1">{slot.holder.customerName}</b>
                   <span className="text-[0.875rem] opacity-80">
-                    Profil {slot.profile}, {plural(daysLeft(slot.holder.expiresAt, now), 'jour')}
+                    Profil {slot.profile},{' '}
+                    {countdown(Math.max(0, daysLeft(slot.holder.expiresAt, now))).toLowerCase()}
                   </span>
                 </button>
               ) : (
