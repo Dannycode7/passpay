@@ -1,69 +1,76 @@
-@import "tailwindcss";
-
-:root {
-  --background: #09090b;
-  --foreground: #fafafa;
-}
+@import 'tailwindcss';
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --color-paper: #f3f5f9;
+  --color-card: #ffffff;
+  --color-ink: #10162f;
+  --color-soft: #55607d;
+  --color-line: #d9deea;
+  --color-brand: #2440d8;
+  --color-brand-dark: #1a2fa8;
+  --color-tint: #e6eafd;
+  --color-ok: #0b6e4a;
+  --color-ok-tint: #dff3ea;
+  --color-warn: #8a4b00;
+  --color-warn-tint: #fdeed5;
+  --color-bad: #b01e2e;
+  --color-bad-tint: #fde7e9;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: contain;
-}
-
-/* Mobile app feel */
-html, body {
-  touch-action: manipulation;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Hide scrollbar for mobile feel */
-::-webkit-scrollbar {
-  width: 0px;
-  height: 0px;
-}
-
-/* Safe area padding for notched devices */
-@supports (padding: env(safe-area-inset-bottom)) {
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-/* Smooth slide up animation for modals */
-@keyframes slide-up {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-.animate-slide-up {
-  animation: slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-quiet {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-card px-4 py-2 font-medium text-ink transition-colors hover:border-ink disabled:opacity-60;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-lg border border-[#8993ad] bg-card px-3 py-2 text-base text-ink placeholder:text-soft;
+  }
+  .panel {
+    @apply rounded-2xl border border-line bg-card;
+  }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.animate-fade-in {
-  animation: fade-in 0.2s ease-out;
-}
-
-/* Pill indicator for bottom sheet modals */
-.modal-pill::before {
-  content: '';
-  display: block;
-  width: 36px;
-  height: 4px;
-  border-radius: 9999px;
-  background: #3f3f46;
-  margin: 0 auto 16px;
+  /* Un abonnement ressemble à un pass : talon coloré, puis deux encoches. */
+  .pass {
+    --notch: 9px;
+    mask:
+      radial-gradient(circle var(--notch) at 0 var(--stub), #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% var(--stub), #0000 98%, #000) right / 51% 100% no-repeat;
+  }
 }

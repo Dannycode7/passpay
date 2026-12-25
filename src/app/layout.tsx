@@ -1,68 +1,25 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Onest } from 'next/font/google';
 import './globals.css';
-import { AuthProvider } from '@/context/AuthContext';
-import Navbar from '@/components/Navbar';
-import BottomNav from '@/components/BottomNav';
-import Footer from '@/components/Footer';
-import AuthModal from '@/components/AuthModal';
-import DepositModal from '@/components/DepositModal';
-import MyOrdersModal from '@/components/MyOrdersModal';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
+const onest = Onest({ variable: '--font-onest', subsets: ['latin', 'latin-ext'] });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
+const description =
+  'Netflix, Spotify, Canva et d’autres abonnements, commandés en deux minutes et livrés par WhatsApp en RDC.';
 
 export const metadata: Metadata = {
-  title: 'PassPayback - Vos Abonnements Digitaux en RDC',
-  description:
-    'Achetez vos abonnements Netflix, Spotify, ChatGPT Plus, Canva Pro en RDC par Mobile Money avec MaishaPay.',
-  manifest: '/manifest.json',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'PassPayback',
-  },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: { default: 'PassPay : vos abonnements en RDC', template: '%s | PassPay' },
+  description,
+  openGraph: { siteName: 'PassPay', locale: 'fr_CD', type: 'website', description },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: '#09090b',
-  viewportFit: 'cover',
-};
+export const viewport: Viewport = { themeColor: '#f3f5f9' };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
-    >
-      <body className="min-h-full flex flex-col bg-zinc-950 text-zinc-100 selection:bg-indigo-500 selection:text-white">
-        <AuthProvider>
-          <Navbar />
-          <main className="flex-1 pb-20 md:pb-0">{children}</main>
-          <Footer />
-          <BottomNav />
-
-          {/* Modales globales réactives (bottom sheet sur mobile, centré sur desktop) */}
-          <AuthModal />
-          <DepositModal />
-          <MyOrdersModal />
-        </AuthProvider>
-      </body>
+    <html lang="fr" className={onest.variable}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }
