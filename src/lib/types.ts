@@ -1,5 +1,15 @@
 export type Category = 'STREAMING' | 'MUSIC' | 'SOFTWARE' | 'GAMING' | 'OTHER';
 export type OrderStatus = 'PENDING' | 'PAID' | 'DELIVERED' | 'CANCELLED';
+export type PaymentMethod = 'MPESA' | 'AIRTEL' | 'ORANGE' | 'AFRIMONEY' | 'OTHER';
+export type TicketKind = 'PASSWORD' | 'PROFILE' | 'SCREENS' | 'OTHER';
+
+/** Ce qu'il faut pour dessiner un pass. */
+export type Look = {
+  slug: string;
+  color: string;
+  motif: string;
+  category: Category;
+};
 
 export type Plan = {
   id: string;
@@ -9,13 +19,23 @@ export type Plan = {
   durationDays: number;
 };
 
-export type Service = {
+export type Service = Look & {
   name: string;
-  slug: string;
-  category: Category;
   description: string;
-  color: string;
   plans: Plan[];
+};
+
+export type Shop = {
+  whatsapp: string;
+  cdfRate: number | null;
+  notice: string;
+  paymentMethods: PaymentMethod[];
+};
+
+export type PaymentAccount = {
+  method: PaymentMethod;
+  number: string;
+  holder: string;
 };
 
 export type Credentials = {
@@ -26,46 +46,59 @@ export type Credentials = {
   instructions?: string;
 };
 
-/** Ce que voit le client avec son lien privé. */
-export type TrackedOrder = {
+/** Ce que voit le client, avec son lien privé ou dans son compte. */
+export type Order = {
   token: string;
   reference: string;
   status: OrderStatus;
   serviceName: string;
   planName: string;
+  /** Vide si la formule n'est plus en vente. */
+  planId: string | null;
+  service: Look | null;
   priceCents: number;
   durationDays: number;
-  createdAt: string;
-  expiresAt: string | null;
-  expired: boolean;
-  credentials: Credentials | null;
-};
-
-export type AdminOrder = Omit<TrackedOrder, 'expired' | 'credentials'> & {
-  id: string;
   customerName: string;
   customerPhone: string;
   note: string | null;
+  createdAt: string;
+  paidAt: string | null;
   deliveredAt: string | null;
-  notifiedAt: string | null;
-  hasCredentials: boolean;
-  credentials?: Credentials | null;
+  expiresAt: string | null;
+  expired: boolean;
+  hasAccount: boolean;
+  credentials: Credentials | null;
+  payment: {
+    method: PaymentMethod;
+    reference: string;
+    claimedAt: string;
+  } | null;
+  ticket: {
+    kind: TicketKind;
+    message: string | null;
+    reply: string | null;
+    createdAt: string;
+    closedAt: string | null;
+  } | null;
+  renews: { token: string; reference: string } | null;
+  renewal: { token: string; status: OrderStatus } | null;
 };
 
-export type AdminPlan = Omit<Plan, 'id'> & { id?: string; isActive: boolean };
-export type AdminService = Omit<Service, 'plans'> & {
+export type TrackedOrder = Order & { payments: PaymentAccount[] };
+
+export type Account = {
+  name: string;
+  phone: string;
+  createdAt: string;
+  orders: Order[];
+};
+
+export type Device = {
   id: string;
-  isActive: boolean;
-  plans: AdminPlan[];
-};
-
-export type Stats = {
-  pending: number;
-  paid: number;
-  expiring: number;
-  delivered30d: number;
-  revenue30dCents: number;
-  autoAlert: boolean;
+  userAgent: string;
+  createdAt: string;
+  lastSeenAt: string;
+  current: boolean;
 };
 
 export const CATEGORIES: Record<Category, string> = {
@@ -76,9 +109,17 @@ export const CATEGORIES: Record<Category, string> = {
   OTHER: 'Autres',
 };
 
-export const STATUS: Record<OrderStatus, string> = {
-  PENDING: 'En attente',
-  PAID: 'Payée',
-  DELIVERED: 'Livrée',
-  CANCELLED: 'Annulée',
+export const PAYMENTS: Record<PaymentMethod, string> = {
+  MPESA: 'M-Pesa',
+  AIRTEL: 'Airtel Money',
+  ORANGE: 'Orange Money',
+  AFRIMONEY: 'Afrimoney',
+  OTHER: 'Autre moyen',
+};
+
+export const TICKETS: Record<TicketKind, string> = {
+  PASSWORD: 'Le mot de passe est refusé',
+  PROFILE: 'Mon profil est pris ou a disparu',
+  SCREENS: 'Trop d’écrans utilisés en même temps',
+  OTHER: 'Autre chose',
 };

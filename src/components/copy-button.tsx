@@ -1,25 +1,40 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { Check, Copy } from './icons';
 
-export function CopyButton({ value, label = 'Copier' }: { value: string; label?: string }) {
-  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
+export function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // Navigateurs anciens ou page non sécurisée.
+      const area = document.createElement('textarea');
+      area.value = value;
+      area.style.position = 'fixed';
+      document.body.append(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1800);
+  }
+
   return (
     <button
       type="button"
-      className="btn-quiet shrink-0 text-[15px]"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setState('done');
-        } catch {
-          setState('failed');
-        }
-        setTimeout(() => setState('idle'), 2000);
-      }}
+      onClick={copy}
+      aria-label={`Copier ${label}`}
+      className="grid size-11 flex-none place-items-center rounded-[3px] text-(--ink) transition-colors hover:bg-black/10"
     >
-      <span aria-live="polite">
-        {state === 'done' ? 'Copié' : state === 'failed' ? 'Copie refusée' : label}
+      {copied ? <Check /> : <Copy />}
+      <span className="sr-only" aria-live="polite">
+        {copied ? 'Copié' : ''}
       </span>
     </button>
   );

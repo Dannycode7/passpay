@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffc51f" />
+    <title>Hors ligne · PassPay</title>
+    <style>
+      :root {
+        --wall: #ffc51f;
+        --ink: #17130a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --wall: #1b1608;
+          --ink: #fff3cf;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        align-content: center;
+        gap: 1.25rem;
+        padding: 2rem clamp(1.25rem, 8vw, 8rem);
+        box-sizing: border-box;
+        background: var(--wall);
+        color: var(--ink);
+        font: 500 1.125rem/1.5 system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.2rem, 8vw, 4.5rem);
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      p {
+        margin: 0;
+        max-width: 42ch;
+      }
+      button {
+        justify-self: start;
+        min-height: 3.25rem;
+        padding: 0 1.4rem;
+        border: 0;
+        border-radius: 3px;
+        background: var(--ink);
+        color: var(--wall);
+        font: inherit;
+        font-weight: 700;
+      }
+      :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pas de réseau</h1>
+    <p>PassPay a besoin d’Internet pour montrer vos pass à jour. Vos commandes n’ont pas bougé.</p>
+    <button type="button" onclick="location.reload()">Réessayer</button>
+    <script>
+      addEventListener('online', () => location.reload());
+    </script>
+  </body>
+</html>

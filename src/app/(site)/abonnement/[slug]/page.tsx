@@ -1,43 +1,96 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { OrderForm } from '@/components/order-form';
-import { getServices } from '@/lib/api';
+import { OrderDesk } from '@/components/order-desk';
+import { Questions } from '@/components/questions';
+import { Rack } from '@/components/rack';
+import { Sheet } from '@/components/shell';
+import { WakeApi } from '@/components/wake-api';
+import { formatPrice } from '@/lib/format';
+import { AFTER, BEFORE } from '@/lib/questions';
+import { getServices, getShop, SITE_URL } from '@/lib/server';
 
-export const revalidate = 60;
+type Props = PageProps<'/abonnement/[slug]'>;
 
-type Props = { params: Promise<{ slug: string }> };
-
-const find = async (slug: string) => (await getServices()).find((s) => s.slug === slug);
+const find = async ({ params }: Props) => {
+  const { slug } = await params;
+  return (await getServices()).find((service) => service.slug === slug);
+};
 
 export async function generateStaticParams() {
   return (await getServices()).map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const service = await find((await params).slug);
-  return service ? { title: service.name, description: service.description } : {};
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const service = await find(props);
+  if (!service) return {};
+  const lowest = Math.min(...service.plans.map(({ priceCents }) => priceCents));
+  const title = `${service.name} dès ${formatPrice(lowest)}`;
+  return {
+    title,
+    description: `${service.description} Paiement par Mobile Money, identifiants livrés sur une page privée.`,
+    alternates: { canonical: `/abonnement/${service.slug}` },
+    openGraph: { title, url: `/abonnement/${service.slug}` },
+  };
 }
 
-export default async function ServicePage({ params }: Props) {
-  const service = await find((await params).slug);
+export default async function ServicePage(props: Props) {
+  const [service, services, shop] = await Promise.all([
+    find(props),
+    getServices(),
+    getShop(),
+  ]);
   if (!service) notFound();
+  const others = services
+    .filter(({ slug }) => slug !== service.slug)
+    .sort(
+      (a, b) =>
+        Number(b.category === service.category) - Number(a.category === service.category),
+    )
+    .slice(0, 4);
+
+  const product = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: service.name,
+    description: service.description,
+    offers: service.plans.map((plan) => ({
+      '@type': 'Offer',
+      name: plan.name,
+      price: (plan.priceCents / 100).toFixed(2),
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: `${SITE_URL}/abonnement/${service.slug}`,
+    })),
+  };
+
   return (
-    <div className="mx-auto max-w-3xl py-8 sm:py-12">
-      <div
-        className="pass rounded-2xl bg-card"
-        style={{ '--stub': '132px' } as React.CSSProperties}
-      >
-        <h1
-          className="flex h-33 items-center rounded-t-2xl px-6 text-3xl font-bold text-white sm:px-8 sm:text-4xl"
-          style={{ background: service.color }}
-        >
-          {service.name}
-        </h1>
-        <div className="border-t-2 border-dashed border-line p-6 sm:p-8">
-          <p className="text-lg text-soft">{service.description}</p>
-          <OrderForm serviceName={service.name} plans={service.plans} />
-        </div>
+    <>
+      <WakeApi />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(product).replace(/</g, '\\u003c'),
+        }}
+      />
+      <div className="wrap pt-2 pb-[clamp(4rem,9vw,8rem)]">
+        <Link href="/#abonnements" className="link tap mb-4 md:mb-8">
+          Tous les pass
+        </Link>
+        <OrderDesk service={service} shop={shop} />
       </div>
-    </div>
+      <Sheet>
+        <section className="wrap grid gap-x-[clamp(2rem,6vw,6rem)] gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <h2 className="display title">Bon à savoir</h2>
+          <Questions items={[BEFORE[0], BEFORE[1], BEFORE[3], AFTER[2]]} />
+        </section>
+      </Sheet>
+      {others.length > 0 && (
+        <section className="wrap py-[clamp(4rem,9vw,8rem)]">
+          <h2 className="display title mb-8">Sur la même tringle</h2>
+          <Rack services={others} />
+        </section>
+      )}
+    </>
   );
 }

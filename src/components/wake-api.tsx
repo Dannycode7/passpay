@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
-import { API_URL } from '@/lib/api';
 
-/** Réveille le serveur dès l'arrivée du visiteur, avant qu'il ne commande. */
+const API = process.env.NEXT_PUBLIC_API_URL;
+
+/** Réveille le serveur gratuit dès l'arrivée du visiteur, avant qu'il commande. */
 export function WakeApi() {
   useEffect(() => {
-    fetch(`${API_URL}/health`).catch(() => {});
+    if (API) void fetch(`${API}/health`).catch(() => null);
   }, []);
   return null;
 }

@@ -1,8 +1,5 @@
-import type { Metadata } from 'next';
-import { AdminApp } from '@/components/admin/admin-app';
+import { Today } from '@/components/admin/today';
 
-export const metadata: Metadata = { title: 'Administration', robots: { index: false, follow: false } };
-
-export default function AdminPage() {
-  return <AdminApp />;
+export default function TodayPage() {
+  return <Today />;
 }

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 
+/** Liens privés gardés par l'appareil : ils suffisent à retrouver une commande. */
 export type SavedOrder = {
   token: string;
   reference: string;
@@ -14,7 +15,7 @@ const EMPTY: SavedOrder[] = [];
 let raw: string | null = null;
 let cached = EMPTY;
 
-function read(): SavedOrder[] {
+export function savedOrders(): SavedOrder[] {
   try {
     const value = localStorage.getItem(KEY);
     if (value !== raw) {
@@ -28,21 +29,29 @@ function read(): SavedOrder[] {
   }
 }
 
-export function saveOrder(order: SavedOrder) {
+function write(orders: SavedOrder[]) {
   try {
-    const others = read().filter((o) => o.token !== order.token);
-    localStorage.setItem(KEY, JSON.stringify([order, ...others].slice(0, 30)));
+    localStorage.setItem(KEY, JSON.stringify(orders.slice(0, 30)));
     window.dispatchEvent(new Event('storage'));
   } catch {
-    // Navigation privée : le lien de la page de suivi suffit.
+    // Navigation privée : le lien de la page suffit.
   }
 }
 
-const subscribe = (listener: () => void) => {
+export function saveOrder(order: SavedOrder) {
+  const others = savedOrders().filter(({ token }) => token !== order.token);
+  if (others.length !== savedOrders().length) return;
+  write([order, ...others]);
+}
+
+export const forgetOrder = (token: string) =>
+  write(savedOrders().filter((order) => order.token !== token));
+
+export const onStorage = (listener: () => void) => {
   window.addEventListener('storage', listener);
   return () => window.removeEventListener('storage', listener);
 };
 
 /** `null` tant que la page n'est pas prête dans le navigateur. */
 export const useSavedOrders = () =>
-  useSyncExternalStore<SavedOrder[] | null>(subscribe, read, () => null);
+  useSyncExternalStore<SavedOrder[] | null>(onStorage, savedOrders, () => null);

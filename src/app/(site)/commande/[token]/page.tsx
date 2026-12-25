@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
-import { OrderTracker } from '@/components/order-tracker';
+import { Tracker } from '@/components/order/tracker';
+import { getServices, getShop } from '@/lib/server';
 
-// Le lien donne accès aux identifiants : il ne doit ni être indexé, ni fuiter ailleurs.
 export const metadata: Metadata = {
   title: 'Ma commande',
   robots: { index: false, follow: false },
-  referrer: 'no-referrer',
 };
 
-export default async function OrderPage({ params }: { params: Promise<{ token: string }> }) {
-  return <OrderTracker token={(await params).token} />;
+export default async function OrderPage({ params }: PageProps<'/commande/[token]'>) {
+  const [{ token }, services, shop] = await Promise.all([params, getServices(), getShop()]);
+  return (
+    <div className="wrap pt-4 pb-[clamp(4rem,9vw,8rem)] md:pt-8">
+      <Tracker token={token} services={services} shop={shop} />
+    </div>
+  );
 }
