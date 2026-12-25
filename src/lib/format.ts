@@ -1,37 +1,30 @@
-const TIME_ZONE = 'Africa/Kinshasa';
-const money = new Intl.NumberFormat('fr-FR', {
-  style: 'currency',
-  currency: 'USD',
-  currencyDisplay: 'narrowSymbol',
-});
-const count = new Intl.NumberFormat('fr-FR');
-const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: TIME_ZONE });
-const shortDay = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: TIME_ZONE,
-});
-const moment = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: TIME_ZONE,
-});
-
 export const DAY = 86_400_000;
 /** Numéro du jour à Kinshasa, toujours une heure après l'heure universelle. */
 const dayNumber = (time: number) => Math.floor((time + 3_600_000) / DAY);
 
-export const formatPrice = (cents: number) => money.format(cents / 100);
-export const formatCount = (value: number) => count.format(value);
+/** 1234567 → « 1 234 567 », avec des espaces insécables. */
+const group = (value: number) => String(value).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+
+export const formatPrice = (cents: number) =>
+  `${group(Math.floor(cents / 100))},${String(cents % 100).padStart(2, '0')}\u00a0$`;
+
+/** Un format de date, préparé au premier usage : c'est lent sur un petit téléphone. */
+const dates = (options: Intl.DateTimeFormatOptions) => {
+  let format: Intl.DateTimeFormat | undefined;
+  return (date: string) => {
+    format ??= new Intl.DateTimeFormat('fr-FR', { ...options, timeZone: 'Africa/Kinshasa' });
+    return format.format(new Date(date));
+  };
+};
+const longDay = dates({ dateStyle: 'long' });
 /** « 25 décembre 2026 », qui ne se coupe pas en fin de ligne. */
-export const formatDay = (date: string) =>
-  day.format(new Date(date)).replace(/ /g, '\u00a0');
-export const formatShortDay = (date: string) => shortDay.format(new Date(date));
-export const formatMoment = (date: string) => moment.format(new Date(date));
+export const formatDay = (date: string) => longDay(date).replace(/ /g, '\u00a0');
+export const formatShortDay = dates({ day: 'numeric', month: 'short' });
+export const formatMoment = dates({ dateStyle: 'short', timeStyle: 'short' });
 
 /** Prix en francs congolais, arrondi à la centaine supérieure. */
 export const formatFrancs = (cents: number, rate: number) =>
-  `${count.format(Math.ceil((cents * rate) / 10_000) * 100)} FC`;
+  `${group(Math.ceil((cents * rate) / 10_000) * 100)} FC`;
 
 export function formatDuration(days: number) {
   if (days % 365 === 0) return days === 365 ? '1 an' : `${days / 365} ans`;
@@ -40,7 +33,7 @@ export function formatDuration(days: number) {
 }
 
 export const plural = (value: number, word: string, many = `${word}s`) =>
-  `${count.format(value)} ${value > 1 ? many : word}`;
+  `${group(value)} ${value > 1 ? many : word}`;
 
 export const daysBetween = (from: string, to: string) =>
   dayNumber(new Date(to).getTime()) - dayNumber(new Date(from).getTime());
